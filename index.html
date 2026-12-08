@@ -90,7 +90,7 @@ h2{font-size:1.1rem;font-weight:700}
 .field{display:flex;flex-direction:column;gap:8px;margin-bottom:20px;min-width:0}
 .lbl,label.lbl{font-size:.82rem;font-weight:600;color:var(--muted);letter-spacing:.02em}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
-input[type=text],input[type=number],input[type=date],select,textarea{
+input[type=text],input[type=password],input[type=number],input[type=date],select,textarea{
   width:100%;min-width:0;font:inherit;color:var(--fg);background:var(--surface);
   border:1.5px solid transparent;border-radius:14px;padding:12px 14px;
   box-shadow:inset 5px 5px 10px var(--neu-dark),inset -5px -5px 10px var(--neu-light)}
@@ -214,6 +214,8 @@ details.hist[open]>summary .chev{transform:rotate(-135deg);margin-bottom:-2px}
   h1{font-size:1.65rem}
 }
 @media (prefers-reduced-motion:reduce){.caret,.chev{transition:none}}
+.imgprev{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line);background:#fff}
+#imgAfter{align-self:center}
 </style>
 
 <div class="gate" id="gate" hidden>
@@ -222,17 +224,40 @@ details.hist[open]>summary .chev{transform:rotate(-135deg);margin-bottom:-2px}
       <div class="badge" aria-hidden="true">
         <svg viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="21" width="28" height="21" rx="6"/><path d="M16 21v-5a8 8 0 0 1 16 0v5"/><circle cx="24" cy="31.5" r="2.5"/></svg>
       </div>
-      <h1 style="font-size:1.6rem">Sign in</h1>
-      <p class="hint">Enter your password to load and save your reports.</p>
+      <h1 id="gateTitle" style="font-size:1.6rem">Sign in</h1>
+      <p class="hint" id="gateSub">Use your username and password to load and save your reports.</p>
+    </div>
+    <div class="chips" id="gateTabs" style="justify-content:center;margin-bottom:20px">
+      <button type="button" data-m="in" aria-pressed="true">Sign in</button>
+      <button type="button" data-m="up" aria-pressed="false">Create account</button>
+    </div>
+    <div class="field">
+      <label class="lbl" for="gateUser">Username</label>
+      <input type="text" id="gateUser" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="20">
     </div>
     <div class="field">
       <label class="lbl" for="gatePass">Password</label>
       <input type="password" id="gatePass" autocomplete="current-password">
     </div>
+    <div class="field" id="gateCodeWrap" hidden>
+      <label class="lbl" for="gateCode">Invite code</label>
+      <input type="text" id="gateCode" autocomplete="off" autocapitalize="none" spellcheck="false">
+      <span class="hint">3 to 20 letters, numbers, dots, dashes or underscores for the username, and at least 8 characters for the password. Ask whoever runs this page for the invite code.</span>
+    </div>
     <label class="checks" for="gateKeep" style="display:flex;margin-bottom:18px"><input type="checkbox" id="gateKeep" checked> Keep me signed in on this browser</label>
     <button type="submit" class="btn" id="gateBtn">Sign in</button>
     <p class="msg" id="gateMsg" role="status" style="margin-top:12px"></p>
   </form>
+</div>
+
+<div class="gate" id="imgGate" hidden>
+  <div class="card" style="max-width:640px">
+    <div class="form-head"><h2 id="imgTitle">Report image</h2><button type="button" class="pill" id="imgClose">Close</button></div>
+    <img class="imgprev" id="imgPrev" alt="Report image preview" hidden>
+    <p class="hint" id="imgMsg" style="margin:12px 0 0;text-align:center" role="status"></p>
+    <div class="actions"><button type="button" class="btn" id="imgDl">Download PNG</button></div>
+    <p class="hint" style="text-align:center;margin-top:10px">If the download doesn't start, press and hold the image to save it.</p>
+  </div>
 </div>
 
 <main class="shell">
@@ -363,6 +388,7 @@ details.hist[open]>summary .chev{transform:rotate(-135deg);margin-bottom:-2px}
       <div class="actions">
         <button type="submit" class="btn" id="submitBtn">Submit report</button>
         <p class="msg" id="formMsg" role="status"></p>
+        <button type="button" class="pill" id="imgAfter" hidden>Download report image</button>
         <p class="hint" id="sheetHint" style="text-align:center"></p>
       </div>
     </form>
@@ -424,7 +450,7 @@ details.hist[open]>summary .chev{transform:rotate(-135deg);margin-bottom:-2px}
 
   /* ---------- preferences (this browser only) ---------- */
   var PREF_KEY="wr-prefs";
-  var prefs={fields:{location:true,tag:true,taskhours:true,blockers:true,tomorrow:true,rating:true,notes:true},weekend:[5,6],currency:"৳",sheetId:"1HGY4gy9mdn_pkTf1vqpaoleswWOr9794IEBzaxCdSfo",tab:"Sheet1",sync:true,hook:"https://script.google.com/macros/s/AKfycbyq6636AmhIxfQ3l_6UtO25B8S-fjvMtRiZpEK1Ppw2Dtc4LErMrejL6baCJ9rHrcZB/exec",secret:""};
+  var prefs={fields:{location:true,tag:true,taskhours:true,blockers:true,tomorrow:true,rating:true,notes:true},weekend:[5,6],currency:"৳",sheetId:"1HGY4gy9mdn_pkTf1vqpaoleswWOr9794IEBzaxCdSfo",tab:"Sheet1",sync:true,hook:"https://script.google.com/macros/s/AKfycbz92wA3gt0cFe6RKJ9YPwHAmjuvBMVM4XPcKPG1m9K40iwcsvZMxDhl-b_7jkPx0J0/exec",secret:""};
   try{var sp=JSON.parse(localStorage.getItem(PREF_KEY)||"null");if(sp&&sp.fields){prefs.fields=Object.assign(prefs.fields,sp.fields);if(Array.isArray(sp.weekend))prefs.weekend=sp.weekend;if(typeof sp.currency==="string")prefs.currency=sp.currency;if(typeof sp.sheetId==="string"&&sp.sheetId)prefs.sheetId=sp.sheetId;if(typeof sp.tab==="string"&&sp.tab)prefs.tab=sp.tab;if(typeof sp.sync==="boolean")prefs.sync=sp.sync;if(typeof sp.hook==="string"&&sp.hook)prefs.hook=sp.hook;}}catch(e){}
   function savePrefs(){try{var c=Object.assign({},prefs);delete c.secret;localStorage.setItem(PREF_KEY,JSON.stringify(c))}catch(e){}}
   function money(n){return (prefs.currency?prefs.currency+" ":"")+n.toLocaleString("en-US",{maximumFractionDigits:2})}
@@ -476,16 +502,29 @@ details.hist[open]>summary .chev{transform:rotate(-135deg);margin-bottom:-2px}
       orEmpty(o.blockers),orEmpty(o.tomorrow),orEmpty(o.rating),orEmpty(o.notes),ymd(sd)+" "+pad(sd.getHours())+":"+pad(sd.getMinutes()),"r-"+o.date,JSON.stringify(reportData(o))];
   }
   /* ----- password sign-in (kept per browser, never inside this file) ----- */
-  var PASS_KEY="wr-pass";
-  function getPass(){try{return localStorage.getItem(PASS_KEY)||sessionStorage.getItem(PASS_KEY)||""}catch(e){return ""}}
-  function setPass(p,keep){try{localStorage.removeItem(PASS_KEY);sessionStorage.removeItem(PASS_KEY);(keep?localStorage:sessionStorage).setItem(PASS_KEY,p)}catch(e){}}
-  function clearPass(){try{localStorage.removeItem(PASS_KEY);sessionStorage.removeItem(PASS_KEY)}catch(e){}}
+  var SESS_KEY="wr-session";
+  function readSess(){try{var s=localStorage.getItem(SESS_KEY)||sessionStorage.getItem(SESS_KEY);var o=s?JSON.parse(s):null;return o&&o.token&&o.user?o:null}catch(e){return null}}
+  function setSess(o,keep){try{localStorage.removeItem(SESS_KEY);sessionStorage.removeItem(SESS_KEY);(keep?localStorage:sessionStorage).setItem(SESS_KEY,JSON.stringify(o))}catch(e){}}
+  function clearPass(){try{localStorage.removeItem(SESS_KEY);sessionStorage.removeItem(SESS_KEY)}catch(e){}}
+  try{localStorage.removeItem("wr-pass");sessionStorage.removeItem("wr-pass")}catch(e){} /* older versions kept the password itself */
+  var sess0=readSess(),curUser=sess0?sess0.user:"",isOwner=!!(sess0&&sess0.owner);
+  function getTok(){var s=readSess();return s?s.token:""}
+  function getPass(){return getTok()}
+  function isAuthErr(ex){return !!ex&&ex.code==="hook_error"&&(ex.detail==="forbidden"||ex.detail==="session_expired")}
+  function cap(s){return s?s.charAt(0).toUpperCase()+s.slice(1):s}
+  function applySession(){
+    var t=curUser?cap(curUser)+"'s Daily Work Report":"Suvro's Daily Work Report";
+    $("#pageTitle").textContent=t;
+    if(curUser)document.title=t;
+    $("#signOutBtn").textContent=curUser?"Sign out ("+curUser+")":"Sign out";
+    paintSheetHint();
+  }
 
   async function callHook(action,o,extra){
     var res,j=null;
     try{
       res=await fetch(prefs.hook,{method:"POST",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},
-        body:JSON.stringify(Object.assign({secret:getPass(),action:action,tab:prefs.tab||"Sheet1",head:SHEET_HEAD,row:o?sheetRow(o):null},extra||{}))});
+        body:JSON.stringify(Object.assign({token:getTok(),action:action,tab:prefs.tab||"Sheet1",head:SHEET_HEAD,row:o?sheetRow(o):null},extra||{}))});
     }catch(e){throw {code:"hook_unreachable"}}
     try{j=await res.json()}catch(e){}
     if(!j)throw {code:"hook_bad_reply"};
@@ -526,8 +565,8 @@ details.hist[open]>summary .chev{transform:rotate(-135deg);margin-bottom:-2px}
 
   /* ----- reports that could not reach the sheet yet ----- */
   var UNSYNC_KEY="wr-unsynced";
-  function getUnsynced(){try{return JSON.parse(localStorage.getItem(UNSYNC_KEY)||"[]")}catch(e){return []}}
-  function setUnsynced(a){try{localStorage.setItem(UNSYNC_KEY,JSON.stringify(a))}catch(e){}}
+  function getUnsynced(){try{return JSON.parse(localStorage.getItem(UNSYNC_KEY+(curUser?":"+curUser:""))||"[]")}catch(e){return []}}
+  function setUnsynced(a){try{localStorage.setItem(UNSYNC_KEY+(curUser?":"+curUser:""),JSON.stringify(a))}catch(e){}}
   function markUnsynced(d){var a=getUnsynced();if(a.indexOf(d)<0){a.push(d);setUnsynced(a)}}
   function unmarkUnsynced(d){setUnsynced(getUnsynced().filter(function(x){return x!==d}))}
   async function flushUnsynced(){
@@ -543,7 +582,7 @@ details.hist[open]>summary .chev{transform:rotate(-135deg);margin-bottom:-2px}
   function gateMsg(t,kind){var m=$("#gateMsg");m.textContent=t;m.className="msg"+(kind?" "+kind:"")}
   function showGate(msg,kind){
     $("#gate").hidden=false;gateMsg(msg||"",kind);
-    setTimeout(function(){$("#gatePass").focus()},50);
+    setTimeout(function(){$("#gateUser").focus()},50);
   }
   async function bootSheet(){
     if(!(prefs.sync&&prefs.hook)){setStatus("Reports are saved in this browser only.");return}
@@ -556,34 +595,57 @@ details.hist[open]>summary .chev{transform:rotate(-135deg);margin-bottom:-2px}
       $("#signOutBtn").hidden=false;
       render();syncForm();
     }catch(ex){
-      if(ex&&ex.code==="hook_error"&&ex.detail==="forbidden"){clearPass();setStatus("");showGate("That password isn't right. Sign in again.","err");return}
+      if(isAuthErr(ex)){clearPass();setStatus("");showGate("Your session ended. Sign in again.","err");return}
       $("#signOutBtn").hidden=false;
       setStatus("Couldn't load your reports from the Google Sheet. "+sheetErrText(ex)+" Showing what this browser has saved.");
     }
   }
+  var gateMode="in";
+  function setGateMode(m){
+    gateMode=m;
+    $$("#gateTabs button").forEach(function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-m")===m))});
+    $("#gateTitle").textContent=m==="in"?"Sign in":"Create account";
+    $("#gateSub").textContent=m==="in"?"Use your username and password to load and save your reports.":"Make your own account. Your reports stay separate from everyone else's.";
+    $("#gateBtn").textContent=m==="in"?"Sign in":"Create account";
+    $("#gateCodeWrap").hidden=m==="in";
+    $("#gatePass").setAttribute("autocomplete",m==="in"?"current-password":"new-password");
+    gateMsg("","");
+  }
+  $("#gateTabs").addEventListener("click",function(e){var b=e.target.closest("button");if(b)setGateMode(b.getAttribute("data-m"))});
+  function switchUser(name,owner){
+    curUser=name;isOwner=!!owner;dirty=false;
+    loadLocal();fill(null);render();syncForm();applySession();
+  }
   $("#gateForm").addEventListener("submit",async function(e){
     e.preventDefault();
-    var p=$("#gatePass").value;
-    if(!p){gateMsg("Enter your password.","err");return}
-    var btn=$("#gateBtn");btn.disabled=true;gateMsg("Signing in…","");
-    setPass(p,$("#gateKeep").checked);
+    var u=$("#gateUser").value.trim().toLowerCase(),p=$("#gatePass").value,up=gateMode==="up";
+    if(!u||!p){gateMsg("Enter your username and password.","err");return}
+    if(up){
+      if(!/^[a-z0-9][a-z0-9._-]{2,19}$/.test(u)){gateMsg("Username: 3 to 20 letters, numbers, dots, dashes or underscores.","err");return}
+      if(p.length<8){gateMsg("Use a password of at least 8 characters.","err");return}
+    }
+    var btn=$("#gateBtn");btn.disabled=true;gateMsg(up?"Creating your account…":"Signing in…","");
     try{
-      await callHook("ping");
-      $("#gate").hidden=true;$("#gatePass").value="";gateMsg("","");
+      var j=await callHook(up?"register":"login",null,{user:u,pass:p,code:up?$("#gateCode").value.trim():""});
+      setSess({user:j.user,token:j.token,owner:!!j.owner},$("#gateKeep").checked);
+      switchUser(j.user,j.owner);
+      $("#gate").hidden=true;$("#gatePass").value="";$("#gateCode").value="";gateMsg("","");
       btn.disabled=false;
       bootSheet();
       return;
     }catch(ex){
-      clearPass();
-      gateMsg(ex&&ex.detail==="forbidden"?"Wrong password.":sheetErrText(ex),"err");
+      gateMsg(sheetErrText(ex),"err");
     }
     btn.disabled=false;
   });
   $("#signOutBtn").addEventListener("click",function(){
     clearPass();
     if(!getUnsynced().length){reports={};saveLocal()}
-    dirty=false;fill(null);render();updateMode();
+    curUser="";isOwner=false;reports={};
+    dirty=false;fill(null);render();updateMode();applySession();hideImgBtn();
     $("#signOutBtn").hidden=true;
+    $("#gateUser").value="";$("#gatePass").value="";
+    setGateMode("in");
     showGate("You're signed out.","");
   });
 
@@ -608,7 +670,10 @@ details.hist[open]>summary .chev{transform:rotate(-135deg);margin-bottom:-2px}
     var c=ex&&ex.code;
     if(c==="hook_unreachable")return "Couldn't reach the Apps Script URL. Check the link, and that the web app is deployed with access set to Anyone.";
     if(c==="hook_bad_reply")return "The Apps Script URL didn't answer correctly. Make sure you pasted the /exec link of a deployed web app.";
-    if(c==="hook_error")return ex.detail==="forbidden"?"That password isn't right. Sign in again.":ex.detail==="tab_not_found"?"That tab name doesn't exist in the sheet.":ex.detail==="unknown_action"?"Your Apps Script is out of date. Paste the new Code.gs and deploy a new version.":"The script reported an error: "+(ex.detail||"unknown")+".";
+    if(c==="hook_error"){
+      var HM={forbidden:"Wrong username or password.",session_expired:"Your session ended. Sign in again.",user_exists:"That username is taken. Pick another.",bad_code:"That invite code isn't right.",signup_disabled:"New accounts are turned off right now.",bad_username:"Username: 3 to 20 letters, numbers, dots, dashes or underscores.",weak_password:"Use a password of at least 8 characters.",too_many_rows:"This account has reached its report limit.",tab_not_found:"That tab name doesn't exist in the sheet.",unknown_action:"Your Apps Script is out of date. Paste the new Code.gs and deploy a new version."};
+      return HM[ex.detail]||"The script reported an error: "+(ex.detail||"unknown")+".";
+    }
     if(c==="server_not_connected"||c==="selection_required")return "Connect Google Sheets in claude.ai Settings, Connectors, then press Update report.";
     if(c==="needs_reauth")return "Reconnect Google Sheets in claude.ai Settings, Connectors, then press Update report.";
     if(c==="not_in_manifest"||c==="approval_required"||c==="consent_required")return "Allow Google Sheets for this page when asked, then press Update report.";
@@ -621,8 +686,8 @@ details.hist[open]>summary .chev{transform:rotate(-135deg);margin-bottom:-2px}
   /* ---------- storage: private db when available, else this browser ---------- */
   var reports={},backend="local",ref=null,loadTimer=null,LOCAL_KEY="wr-local-reports";
   function setStatus(t){$("#status").textContent=t||""}
-  function loadLocal(){try{var s=JSON.parse(localStorage.getItem(LOCAL_KEY)||"{}");reports=s&&typeof s==="object"?s:{}}catch(e){reports={}}}
-  function saveLocal(){try{localStorage.setItem(LOCAL_KEY,JSON.stringify(reports))}catch(e){}}
+  function loadLocal(){if(prefs.sync&&prefs.hook&&!curUser){reports={};return}try{var s=JSON.parse(localStorage.getItem(LOCAL_KEY+(curUser?":"+curUser:""))||"{}");reports=s&&typeof s==="object"?s:{}}catch(e){reports={}}}
+  function saveLocal(){if(prefs.sync&&prefs.hook&&!curUser)return;try{localStorage.setItem(LOCAL_KEY+(curUser?":"+curUser:""),JSON.stringify(reports))}catch(e){}}
   function persist(date,obj){
     if(backend==="db")return ref.doc("r-"+date).set(obj);
     reports[date]=obj;saveLocal();return Promise.resolve();
@@ -743,13 +808,13 @@ details.hist[open]>summary .chev{transform:rotate(-135deg);margin-bottom:-2px}
     updateMode();
   }
   function loadDate(s){
-    $("#date").value=s;dirty=false;showMsg("");
+    $("#date").value=s;dirty=false;showMsg("");hideImgBtn();
     fill(reports[s]||null);updateMode();
     $("#reportForm").scrollIntoView({block:"start"});
   }
 
   $("#reportForm").addEventListener("input",function(e){
-    dirty=true;
+    dirty=true;hideImgBtn();
     if(e.target.id==="hours")hoursTouched=true;
     if(e.target.classList.contains("t-hours")&&!hoursTouched){
       var sum=0,any=false;
@@ -760,7 +825,7 @@ details.hist[open]>summary .chev{transform:rotate(-135deg);margin-bottom:-2px}
   $("#reportForm").addEventListener("change",function(e){if(e.target.name==="loc"||e.target.name==="rate")dirty=true});
   $("#date").addEventListener("change",function(){
     var v=$("#date").value;if(!v)return;
-    dirty=false;showMsg("");
+    dirty=false;showMsg("");hideImgBtn();
     fill(reports[v]||null);updateMode();
   });
   $("#addTask").addEventListener("click",function(){addTask();dirty=true;var t=$$(".t-text");t[t.length-1].focus()});
@@ -781,7 +846,7 @@ details.hist[open]>summary .chev{transform:rotate(-135deg);margin-bottom:-2px}
       var obj=Object.assign({kind:"report",savedAt:new Date().toISOString()},c);
       await persist(c.date,obj);
       dirty=false;
-      saved=obj;
+      saved=obj;showImgBtn(obj.date);
       showMsg(prefs.sync?"Saved. Adding it to the Google Sheet…":"Saved the report for "+label(c.date)+".",prefs.sync?"":"good");
     }catch(ex){
       showMsg("Couldn't save. "+(ex&&ex.code==="invalid_argument"?"This view may be read-only.":"Try again in a moment."),"err");
@@ -791,7 +856,7 @@ details.hist[open]>summary .chev{transform:rotate(-135deg);margin-bottom:-2px}
       try{await syncSheet(saved);unmarkUnsynced(saved.date);showMsg("Saved the report for "+label(saved.date)+" and added it to the Google Sheet.","good")}
       catch(ex){
         markUnsynced(saved.date);
-        if(ex&&ex.detail==="forbidden"){clearPass();showGate("Your session ended. Sign in again, then press Update report.","err")}
+        if(isAuthErr(ex)){clearPass();showGate("Your session ended. Sign in again, then press Update report.","err")}
         showMsg("Saved here, but the Google Sheet wasn't updated. "+sheetErrText(ex),"err");
       }
     }
@@ -845,7 +910,7 @@ details.hist[open]>summary .chev{transform:rotate(-135deg);margin-bottom:-2px}
     if(confirmDel===r.date){
       h+='<div class="day-actions"><span>Delete this report?</span><button type="button" class="btn-danger" data-act="del-yes" data-date="'+r.date+'">Delete</button><button type="button" class="pill" data-act="del-no">Keep</button></div>';
     }else{
-      h+='<div class="day-actions"><button type="button" class="pill" data-act="edit" data-date="'+r.date+'">Edit</button><button type="button" class="pill" data-act="del" data-date="'+r.date+'">Delete</button></div>';
+      h+='<div class="day-actions"><button type="button" class="pill" data-act="edit" data-date="'+r.date+'">Edit</button><button type="button" class="pill" data-act="img" data-date="'+r.date+'">Image</button><button type="button" class="pill" data-act="del" data-date="'+r.date+'">Delete</button></div>';
     }
     return h;
   }
@@ -901,6 +966,7 @@ details.hist[open]>summary .chev{transform:rotate(-135deg);margin-bottom:-2px}
     var a=e.target.closest("[data-act]");if(!a)return;
     var act=a.getAttribute("data-act"),date=a.getAttribute("data-date");
     if(act==="edit")loadDate(date);
+    if(act==="img")showImage(date);
     if(act==="del"){confirmDel=date;renderList(1)}
     if(act==="del-no"){confirmDel="";renderList(1)}
     if(act==="del-yes"){
@@ -908,7 +974,7 @@ details.hist[open]>summary .chev{transform:rotate(-135deg);margin-bottom:-2px}
         if(prefs.sync&&prefs.hook)await callHook("delete",null,{key:"r-"+date});
         await removeReport(date);unmarkUnsynced(date);confirmDel="";delete openSet[date];
       }catch(ex){
-        if(ex&&ex.detail==="forbidden"){clearPass();showGate("Your session ended. Sign in again, then delete it again.","err")}
+        if(isAuthErr(ex)){clearPass();showGate("Your session ended. Sign in again, then delete it again.","err")}
         else setStatus("Couldn't delete that report. "+sheetErrText(ex));
       }
       render();
@@ -928,8 +994,9 @@ details.hist[open]>summary .chev{transform:rotate(-135deg);margin-bottom:-2px}
     });
     try{
       var dl=window.claude&&window.claude.use?await window.claude.use("downloads"):null;
-      if(!dl){setStatus("Downloads aren't available in this view.");return}
-      await dl.save({filename:"work-reports-"+START+"_to_"+TODAY+".csv",data:"﻿"+lines.join("\n")});
+      var fname="work-reports-"+START+"_to_"+TODAY+".csv",csv="\ufeff"+lines.join("\n");
+      if(dl)await dl.save({filename:fname,data:csv});
+      else saveBlob(fname,new Blob([csv],{type:"text/csv;charset=utf-8"}));
     }catch(ex){
       if(!ex||ex.code!=="declined")setStatus("Couldn't save the file. Try again in a moment.");
     }
@@ -947,6 +1014,7 @@ details.hist[open]>summary .chev{transform:rotate(-135deg);margin-bottom:-2px}
     var h=$("#sheetHint");
     h.textContent="";
     if(!prefs.sync){h.textContent="Google Sheet sync is off.";return}
+    if(prefs.hook&&!isOwner){h.textContent=curUser?"Each submit is also saved to the online sheet under your account.":"Sign in to sync your reports.";return}
     h.appendChild(document.createTextNode("Each submit also adds or updates that day's row in your "));
     var a=document.createElement("a");a.href=sheetUrl();a.target="_blank";a.rel="noopener";a.textContent="Google Sheet";
     h.appendChild(a);h.appendChild(document.createTextNode("."));
@@ -973,7 +1041,7 @@ details.hist[open]>summary .chev{transform:rotate(-135deg);margin-bottom:-2px}
         prefs.hook=hk;prefs.tab=tab||"Sheet1";
         var pj=await callHook("ping");
         if(pj.tab===false)throw {code:"hook_error",detail:"tab_not_found"};
-        sheetMsg("The Apps Script web app is reachable and can open the tab.","good");
+        sheetMsg("The Apps Script web app is reachable and you are signed in.","good");
         btn.disabled=false;return;
       }
       var mcp=window.claude&&window.claude.use?await window.claude.use("mcp"):null;
@@ -984,6 +1052,164 @@ details.hist[open]>summary .chev{transform:rotate(-135deg);margin-bottom:-2px}
       sheetMsg(ex&&ex.code==="tool_error"?"Couldn't read that sheet or tab. Check the link, the tab name, and that you can open the sheet.":sheetErrText(ex),"err");
     }
     btn.disabled=false;
+  });
+
+  /* ---------- report image ---------- */
+  var lastSaved="",imgCanvas=null,imgName="";
+  function showImgBtn(d){lastSaved=d;var b=$("#imgAfter");b.textContent="Download image of "+label(d);b.hidden=false}
+  function hideImgBtn(){lastSaved="";$("#imgAfter").hidden=true}
+  function saveBlob(name,blob){
+    var u=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(u)},5000);
+  }
+  /*IMG-START*/
+  var IMG_FONT='Inter,system-ui,-apple-system,"Segoe UI","Noto Sans Bengali","Nirmala UI",Roboto,Arial,sans-serif';
+  var IMG_MONO='"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace';
+  function wrapText(ctx,text,maxW){
+    var out=[];
+    String(text==null?"":text).split(/\r?\n/).forEach(function(par){
+      if(!par.trim()){out.push("");return}
+      var line="";
+      par.split(/\s+/).filter(Boolean).forEach(function(w){
+        var test=line?line+" "+w:w;
+        if(ctx.measureText(test).width<=maxW){line=test;return}
+        if(line){out.push(line);line=""}
+        if(ctx.measureText(w).width<=maxW){line=w;return}
+        var chunk="";
+        Array.from(w).forEach(function(ch){
+          if(chunk&&ctx.measureText(chunk+ch).width>maxW){out.push(chunk);chunk=ch}else chunk+=ch;
+        });
+        line=chunk;
+      });
+      if(line)out.push(line);
+    });
+    return out;
+  }
+  function rrect(ctx,x,y,w,h,r){
+    ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.arcTo(x+w,y,x+w,y+r,r);ctx.lineTo(x+w,y+h-r);ctx.arcTo(x+w,y+h,x+w-r,y+h,r);
+    ctx.lineTo(x+r,y+h);ctx.arcTo(x,y+h,x,y+h-r,r);ctx.lineTo(x,y+r);ctx.arcTo(x,y,x+r,y,r);ctx.closePath();
+  }
+  /* Draws one report. With draw=false it only measures. Returns the total height. */
+  function paintReport(ctx,r,W,H,draw,title){
+    var P=24,IN=28,X=P+IN,cw=W-2*(P+IN),y=P+IN;
+    var INK="#18212F",MUTED="#556175",ACC="#0F6FAE",LINE="#D9E0EA",BOX="#F1F4F9";
+    var ST={"Done":["#D5EEDF","#1B7F4B"],"In progress":["#F7E6C6","#8F5200"],"Blocked":["#F6D9D3","#B03222"]};
+    function F(w,s,mono){ctx.font=w+" "+s+"px "+(mono?IMG_MONO:IMG_FONT)}
+    ctx.textBaseline="alphabetic";
+    if(draw){
+      ctx.fillStyle="#E6EBF2";ctx.fillRect(0,0,W,H);
+      ctx.save();ctx.shadowColor="rgba(40,60,90,.18)";ctx.shadowBlur=24;ctx.shadowOffsetY=8;
+      ctx.fillStyle="#FFFFFF";rrect(ctx,P,P,W-2*P,H-2*P,24);ctx.fill();ctx.restore();
+    }
+    /* header */
+    if(draw){
+      ctx.fillStyle="#DCEAF7";ctx.beginPath();ctx.arc(X+22,y+22,22,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle=ACC;ctx.lineWidth=3;ctx.lineCap="round";ctx.lineJoin="round";
+      ctx.beginPath();ctx.moveTo(X+13,y+23);ctx.lineTo(X+19.5,y+29.5);ctx.lineTo(X+31,y+16);ctx.stroke();
+      F(700,24);ctx.fillStyle=INK;ctx.fillText(title,X+58,y+22);
+      var d=parse(r.date);
+      F(500,14);ctx.fillStyle=MUTED;ctx.fillText(DOWL[d.getDay()]+", "+d.getDate()+" "+MONL[d.getMonth()]+" "+d.getFullYear(),X+58,y+43);
+      if(r.location){
+        F(600,12);var tw=ctx.measureText(r.location).width+24;
+        ctx.fillStyle="#E3EEF8";rrect(ctx,X+cw-tw,y+2,tw,26,13);ctx.fill();
+        ctx.fillStyle=ACC;ctx.fillText(r.location,X+cw-tw+12,y+19);
+      }
+    }
+    y+=44+18;
+    if(draw){ctx.fillStyle=LINE;ctx.fillRect(X,y,cw,1)}
+    y+=20;
+    /* numbers */
+    var items=[];
+    if(r.hours!=null)items.push(["HOURS",fmtH(r.hours)]);
+    if(r.paidOrders!=null)items.push(["PAID ORDERS",r.paidOrders.toLocaleString("en-US")]);
+    if(r.payment!=null)items.push(["PAYMENT",money(r.payment)]);
+    if(r.rating)items.push(["DAY RATING",r.rating+" / 5"]);
+    if(items.length){
+      var n=items.length,gap=12,bw=(cw-(n-1)*gap)/n;
+      if(draw)items.forEach(function(it,i){
+        var bx=X+i*(bw+gap);
+        ctx.fillStyle=BOX;rrect(ctx,bx,y,bw,64,14);ctx.fill();
+        F(600,11);ctx.fillStyle=MUTED;ctx.fillText(it[0],bx+14,y+23);
+        var sz=21;F(700,sz);while(sz>12&&ctx.measureText(it[1]).width>bw-28){sz--;F(700,sz)}
+        ctx.fillStyle=INK;ctx.fillText(it[1],bx+14,y+49);
+      });
+      y+=64+24;
+    }
+    function label(t){if(draw){F(700,11.5);ctx.fillStyle=MUTED;ctx.fillText(t,X,y+10)}y+=22}
+    /* tasks */
+    var tasks=r.tasks||[];
+    if(tasks.length){
+      label("WORK DONE");
+      tasks.forEach(function(t){
+        F(500,15);var lines=wrapText(ctx,t.text,cw-100);
+        var meta=[t.tag,t.hours!=null?fmtH(t.hours)+" h":""].filter(Boolean).join("  ·  ");
+        if(draw){
+          var c=ST[t.status]||ST["In progress"];
+          F(600,11.5);ctx.fillStyle=c[0];rrect(ctx,X,y,86,22,11);ctx.fill();
+          ctx.fillStyle=c[1];ctx.textAlign="center";ctx.fillText(t.status,X+43,y+15.5);ctx.textAlign="left";
+          F(500,15);ctx.fillStyle=INK;
+          lines.forEach(function(l,i){ctx.fillText(l,X+100,y+16+i*22)});
+          if(meta){F(500,12.5);ctx.fillStyle=MUTED;ctx.fillText(meta,X+100,y+16+lines.length*22-2)}
+        }
+        y+=Math.max(22,lines.length*22)+(meta?18:0)+12;
+      });
+      y+=6;
+    }
+    /* text sections */
+    [["BLOCKERS",r.blockers],["PLAN FOR TOMORROW",r.tomorrow],["NOTES",r.notes]].forEach(function(s){
+      if(!s[1])return;
+      label(s[0]);
+      F(500,15);var lines=wrapText(ctx,s[1],cw);
+      if(draw){ctx.fillStyle=INK;lines.forEach(function(l,i){ctx.fillText(l,X,y+14+i*22)})}
+      y+=lines.length*22+16;
+    });
+    /* footer */
+    if(draw){ctx.fillStyle=LINE;ctx.fillRect(X,y,cw,1)}
+    y+=24;
+    if(draw){
+      F(500,12);ctx.fillStyle=MUTED;
+      var sd=r.savedAt?new Date(r.savedAt):null;
+      if(sd&&!isNaN(sd))ctx.fillText("Saved "+label2(ymd(sd))+" "+pad(sd.getHours())+":"+pad(sd.getMinutes()),X,y);
+      var ft="Daily Work Report";ctx.fillText(ft,X+cw-ctx.measureText(ft).width,y);
+    }
+    y+=IN+P-6;
+    return Math.ceil(y);
+  }
+  function label2(s){return label(s)}
+  /*IMG-END*/
+  async function buildReportCanvas(r){
+    try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(e){}
+    var W=760,S=2,title=$("#pageTitle").textContent;
+    var tc=document.createElement("canvas").getContext("2d");
+    var H=paintReport(tc,r,W,0,false,title);
+    if(H*S>15000)S=1;
+    var cv=document.createElement("canvas");cv.width=W*S;cv.height=H*S;
+    var ctx=cv.getContext("2d");ctx.scale(S,S);
+    paintReport(ctx,r,W,H,true,title);
+    return cv;
+  }
+  async function showImage(date){
+    var r=reports[date];if(!r)return;
+    imgCanvas=null;
+    $("#imgTitle").textContent="Report for "+label(date);
+    $("#imgPrev").hidden=true;$("#imgMsg").textContent="Drawing the image…";$("#imgDl").disabled=true;
+    $("#imgGate").hidden=false;
+    try{
+      imgCanvas=await buildReportCanvas(r);
+      imgName=(curUser?curUser+"-":"")+"work-report-"+date+".png";
+      $("#imgPrev").src=imgCanvas.toDataURL("image/png");$("#imgPrev").hidden=false;
+      $("#imgMsg").textContent="";$("#imgDl").disabled=false;
+    }catch(ex){$("#imgMsg").textContent="Couldn't draw the image. Try again."}
+  }
+  function closeImage(){$("#imgGate").hidden=true;$("#imgPrev").removeAttribute("src");imgCanvas=null}
+  $("#imgAfter").addEventListener("click",function(){if(lastSaved)showImage(lastSaved)});
+  $("#imgClose").addEventListener("click",closeImage);
+  $("#imgGate").addEventListener("click",function(e){if(e.target===this)closeImage()});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("#imgGate").hidden)closeImage()});
+  $("#imgDl").addEventListener("click",function(){
+    if(!imgCanvas)return;
+    imgCanvas.toBlob(function(b){if(b)saveBlob(imgName,b)},"image/png");
   });
 
   /* ---------- theme ---------- */
@@ -1013,7 +1239,7 @@ details.hist[open]>summary .chev{transform:rotate(-135deg);margin-bottom:-2px}
   /* ---------- start ---------- */
   $("#todayLine").innerHTML="<b>"+DOWL[now.getDay()]+"</b>, "+now.getDate()+" "+MONL[now.getMonth()]+" "+now.getFullYear();
   var di=$("#date");di.min=START;di.max=TODAY;di.value=TODAY;
-  buildPrefUi();applyPrefs();paintSheetHint();
+  buildPrefUi();applyPrefs();paintSheetHint();applySession();
   fill(null);
   loadLocal();
   render();syncForm();
