@@ -72,6 +72,10 @@ h1{font-size:2rem;font-weight:700;letter-spacing:-.01em;text-shadow:0 2px 3px va
 .theme-btn:active{box-shadow:inset 3px 3px 6px var(--neu-dark),inset -3px -3px 6px var(--neu-light)}
 .theme-btn svg{width:22px;height:22px}
 .sheet-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.gate{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;overflow:auto;background-color:var(--bg);
+  background-image:radial-gradient(900px 520px at 0% 0%,var(--tint-a),transparent 62%),radial-gradient(900px 520px at 100% 100%,var(--tint-b),transparent 62%)}
+.gate[hidden]{display:none!important}
+.gate .card{width:100%;max-width:400px}
 
 /* customize */
 #custom{margin-bottom:24px;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:14px}
@@ -212,6 +216,25 @@ details.hist[open]>summary .chev{transform:rotate(-135deg);margin-bottom:-2px}
 @media (prefers-reduced-motion:reduce){.caret,.chev{transition:none}}
 </style>
 
+<div class="gate" id="gate" hidden>
+  <form class="card" id="gateForm" novalidate>
+    <div class="hero" style="margin-bottom:20px">
+      <div class="badge" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="21" width="28" height="21" rx="6"/><path d="M16 21v-5a8 8 0 0 1 16 0v5"/><circle cx="24" cy="31.5" r="2.5"/></svg>
+      </div>
+      <h1 style="font-size:1.6rem">Sign in</h1>
+      <p class="hint">Enter your password to load and save your reports.</p>
+    </div>
+    <div class="field">
+      <label class="lbl" for="gatePass">Password</label>
+      <input type="password" id="gatePass" autocomplete="current-password">
+    </div>
+    <label class="checks" for="gateKeep" style="display:flex;margin-bottom:18px"><input type="checkbox" id="gateKeep" checked> Keep me signed in on this browser</label>
+    <button type="submit" class="btn" id="gateBtn">Sign in</button>
+    <p class="msg" id="gateMsg" role="status" style="margin-top:12px"></p>
+  </form>
+</div>
+
 <main class="shell">
   <section class="card" id="mainCard" aria-labelledby="pageTitle">
     <button type="button" class="theme-btn" id="themeBtn"></button>
@@ -222,6 +245,7 @@ details.hist[open]>summary .chev{transform:rotate(-135deg);margin-bottom:-2px}
       <h1 id="pageTitle">Suvro's Daily Work Report</h1>
       <p class="today" id="todayLine"></p>
       <button type="button" class="link" id="customBtn" aria-expanded="false" aria-controls="custom">Customize</button>
+      <button type="button" class="link" id="signOutBtn" hidden>Sign out</button>
     </header>
 
     <section class="pressed" id="custom" hidden aria-label="Customize fields">
@@ -254,8 +278,6 @@ details.hist[open]>summary .chev{transform:rotate(-135deg);margin-bottom:-2px}
         <input type="text" id="pf-tab" placeholder="Sheet1" autocomplete="off">
         <label class="lbl" for="pf-hook">Apps Script web app URL (lets this page update the sheet outside claude.ai)</label>
         <input type="text" id="pf-hook" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
-        <label class="lbl" for="pf-secret">Secret (optional, must match the script)</label>
-        <input type="text" id="pf-secret" placeholder="Same value as SECRET in the script" autocomplete="off">
         <div class="sheet-row">
           <button type="button" class="pill" id="sheetSave">Use this sheet</button>
           <button type="button" class="pill" id="sheetCheck">Check access</button>
@@ -402,9 +424,9 @@ details.hist[open]>summary .chev{transform:rotate(-135deg);margin-bottom:-2px}
 
   /* ---------- preferences (this browser only) ---------- */
   var PREF_KEY="wr-prefs";
-  var prefs={fields:{location:true,tag:true,taskhours:true,blockers:true,tomorrow:true,rating:true,notes:true},weekend:[5,6],currency:"৳",sheetId:"1HGY4gy9mdn_pkTf1vqpaoleswWOr9794IEBzaxCdSfo",tab:"Sheet1",sync:true,hook:"https://script.google.com/macros/s/AKfycbw9XGeJk9LdCJvI8qEEQThKr_04lOp571mbcrgs8_PZhlyaSYlrzoVEceDZDX9AgR9t/exec",secret:"Suvro"};
-  try{var sp=JSON.parse(localStorage.getItem(PREF_KEY)||"null");if(sp&&sp.fields){prefs.fields=Object.assign(prefs.fields,sp.fields);if(Array.isArray(sp.weekend))prefs.weekend=sp.weekend;if(typeof sp.currency==="string")prefs.currency=sp.currency;if(typeof sp.sheetId==="string"&&sp.sheetId)prefs.sheetId=sp.sheetId;if(typeof sp.tab==="string"&&sp.tab)prefs.tab=sp.tab;if(typeof sp.sync==="boolean")prefs.sync=sp.sync;if(typeof sp.hook==="string"&&sp.hook)prefs.hook=sp.hook;if(typeof sp.secret==="string"&&sp.secret)prefs.secret=sp.secret}}catch(e){}
-  function savePrefs(){try{localStorage.setItem(PREF_KEY,JSON.stringify(prefs))}catch(e){}}
+  var prefs={fields:{location:true,tag:true,taskhours:true,blockers:true,tomorrow:true,rating:true,notes:true},weekend:[5,6],currency:"৳",sheetId:"1HGY4gy9mdn_pkTf1vqpaoleswWOr9794IEBzaxCdSfo",tab:"Sheet1",sync:true,hook:"https://script.google.com/macros/s/AKfycbw9XGeJk9LdCJvI8qEEQThKr_04lOp571mbcrgs8_PZhlyaSYlrzoVEceDZDX9AgR9t/exec",secret:""};
+  try{var sp=JSON.parse(localStorage.getItem(PREF_KEY)||"null");if(sp&&sp.fields){prefs.fields=Object.assign(prefs.fields,sp.fields);if(Array.isArray(sp.weekend))prefs.weekend=sp.weekend;if(typeof sp.currency==="string")prefs.currency=sp.currency;if(typeof sp.sheetId==="string"&&sp.sheetId)prefs.sheetId=sp.sheetId;if(typeof sp.tab==="string"&&sp.tab)prefs.tab=sp.tab;if(typeof sp.sync==="boolean")prefs.sync=sp.sync;if(typeof sp.hook==="string"&&sp.hook)prefs.hook=sp.hook;}}catch(e){}
+  function savePrefs(){try{var c=Object.assign({},prefs);delete c.secret;localStorage.setItem(PREF_KEY,JSON.stringify(c))}catch(e){}}
   function money(n){return (prefs.currency?prefs.currency+" ":"")+n.toLocaleString("en-US",{maximumFractionDigits:2})}
   function applyPrefs(){
     $$("[data-field]").forEach(function(el){el.hidden=!prefs.fields[el.getAttribute("data-field")]});
@@ -417,7 +439,7 @@ details.hist[open]>summary .chev{transform:rotate(-135deg);margin-bottom:-2px}
     $("#pf-sync").checked=prefs.sync;
     $("#pf-sheet").value=sheetUrl();
     $("#pf-tab").value=prefs.tab;
-    $("#pf-hook").value=prefs.hook;$("#pf-secret").value=prefs.secret;
+    $("#pf-hook").value=prefs.hook;
     $("#weekendChecks").innerHTML=DOW.map(function(d,idx){
       return '<label for="wk-'+idx+'"><input type="checkbox" id="wk-'+idx+'" data-wk="'+idx+'"'+(prefs.weekend.indexOf(idx)>-1?" checked":"")+'> '+d+'</label>';
     }).join("");
@@ -444,47 +466,149 @@ details.hist[open]>summary .chev{transform:rotate(-135deg);margin-bottom:-2px}
   /* ---------- Google Sheet sync ---------- */
   var SHEET_SERVER="Google Sheets";
   function tabRef(t){return "'"+String(t||"Sheet1").replace(/'/g,"''")+"'"}
-  var SHEET_HEAD=["Date","Day","Location","Hours worked","Total Paid Order","Total Payment","Tasks","Blockers","Plan for tomorrow","Day rating","Notes","Saved at","Report ID"];
+  var SHEET_HEAD=["Date","Day","Location","Hours worked","Total Paid Order","Total Payment","Tasks","Blockers","Plan for tomorrow","Day rating","Notes","Saved at","Report ID","Report data"];
   function orEmpty(v){return v==null?"":v}
+  function reportData(o){return {date:o.date,location:o.location,hours:o.hours,paidOrders:o.paidOrders,payment:o.payment,tasks:o.tasks,blockers:o.blockers,tomorrow:o.tomorrow,rating:o.rating,notes:o.notes,savedAt:o.savedAt}}
   function sheetRow(o){
     var tasks=(o.tasks||[]).map(function(t){return t.text+" ["+t.status+(t.tag?", "+t.tag:"")+(t.hours!=null?", "+fmtH(t.hours)+" h":"")+"]"}).join("; ");
     var sd=new Date(o.savedAt);
     return [o.date,DOWL[parse(o.date).getDay()],orEmpty(o.location),orEmpty(o.hours),orEmpty(o.paidOrders),orEmpty(o.payment),tasks,
-      orEmpty(o.blockers),orEmpty(o.tomorrow),orEmpty(o.rating),orEmpty(o.notes),ymd(sd)+" "+pad(sd.getHours())+":"+pad(sd.getMinutes()),"r-"+o.date];
+      orEmpty(o.blockers),orEmpty(o.tomorrow),orEmpty(o.rating),orEmpty(o.notes),ymd(sd)+" "+pad(sd.getHours())+":"+pad(sd.getMinutes()),"r-"+o.date,JSON.stringify(reportData(o))];
   }
-  async function callHook(action,o){
+  /* ----- password sign-in (kept per browser, never inside this file) ----- */
+  var PASS_KEY="wr-pass";
+  function getPass(){try{return localStorage.getItem(PASS_KEY)||sessionStorage.getItem(PASS_KEY)||""}catch(e){return ""}}
+  function setPass(p,keep){try{localStorage.removeItem(PASS_KEY);sessionStorage.removeItem(PASS_KEY);(keep?localStorage:sessionStorage).setItem(PASS_KEY,p)}catch(e){}}
+  function clearPass(){try{localStorage.removeItem(PASS_KEY);sessionStorage.removeItem(PASS_KEY)}catch(e){}}
+
+  async function callHook(action,o,extra){
     var res,j=null;
     try{
       res=await fetch(prefs.hook,{method:"POST",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},
-        body:JSON.stringify({secret:prefs.secret||"",action:action,tab:prefs.tab||"Sheet1",head:SHEET_HEAD,row:o?sheetRow(o):null})});
+        body:JSON.stringify(Object.assign({secret:getPass(),action:action,tab:prefs.tab||"Sheet1",head:SHEET_HEAD,row:o?sheetRow(o):null},extra||{}))});
     }catch(e){throw {code:"hook_unreachable"}}
     try{j=await res.json()}catch(e){}
     if(!j)throw {code:"hook_bad_reply"};
     if(!j.ok)throw {code:"hook_error",detail:j.error};
     return j;
   }
+
+  /* ----- turning sheet rows back into reports ----- */
+  function parseTasks(str){
+    if(!str)return [];
+    return str.split("; ").map(function(p){
+      var m=p.match(/^(.*) \[(Done|In progress|Blocked)((?:, [^\]]*)?)\]$/);
+      if(!m)return {text:p,tag:"",hours:null,status:"Done"};
+      var rest=m[3].replace(/^, /,""),hours=null;
+      var hm=rest.match(/(?:^|, )(\d+(?:\.\d+)?) h$/);
+      if(hm){hours=Number(hm[1]);rest=rest.slice(0,rest.length-hm[0].length)}
+      return {text:m[1],tag:rest,hours:hours,status:m[2]};
+    }).filter(function(t){return t.text});
+  }
+  function reportFromRow(r){
+    var key=String(r[12]||""),date=key.indexOf("r-")===0?key.slice(2):"";
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return null;
+    if(r[13]){
+      try{var o=JSON.parse(r[13]);if(o&&typeof o==="object"){o.kind="report";o.date=date;return o}}catch(e){}
+    }
+    var n=function(v){return v===""||v==null?null:Number(v)};
+    var sa=new Date(String(r[11]||"").replace(" ","T"));
+    return {kind:"report",date:date,location:String(r[2]||""),hours:n(r[3]),paidOrders:n(r[4]),payment:n(r[5]),
+      tasks:parseTasks(String(r[6]||"")),blockers:String(r[7]||""),tomorrow:String(r[8]||""),rating:n(r[9]),
+      notes:String(r[10]||""),savedAt:isNaN(sa)?new Date().toISOString():sa.toISOString()};
+  }
+  async function loadFromSheet(){
+    var j=await callHook("list",null,{since:START});
+    var next={};
+    (j.rows||[]).forEach(function(r){var o=reportFromRow(r);if(o&&o.date>=START)next[o.date]=o});
+    reports=next;saveLocal();
+  }
+
+  /* ----- reports that could not reach the sheet yet ----- */
+  var UNSYNC_KEY="wr-unsynced";
+  function getUnsynced(){try{return JSON.parse(localStorage.getItem(UNSYNC_KEY)||"[]")}catch(e){return []}}
+  function setUnsynced(a){try{localStorage.setItem(UNSYNC_KEY,JSON.stringify(a))}catch(e){}}
+  function markUnsynced(d){var a=getUnsynced();if(a.indexOf(d)<0){a.push(d);setUnsynced(a)}}
+  function unmarkUnsynced(d){setUnsynced(getUnsynced().filter(function(x){return x!==d}))}
+  async function flushUnsynced(){
+    var a=getUnsynced();
+    for(var i=0;i<a.length;i++){
+      var r=reports[a[i]];
+      if(!r){unmarkUnsynced(a[i]);continue}
+      await syncSheet(r);unmarkUnsynced(a[i]);
+    }
+  }
+
+  /* ----- sign-in screen ----- */
+  function gateMsg(t,kind){var m=$("#gateMsg");m.textContent=t;m.className="msg"+(kind?" "+kind:"")}
+  function showGate(msg,kind){
+    $("#gate").hidden=false;gateMsg(msg||"",kind);
+    setTimeout(function(){$("#gatePass").focus()},50);
+  }
+  async function bootSheet(){
+    if(!(prefs.sync&&prefs.hook)){setStatus("Reports are saved in this browser only.");return}
+    if(!getPass()){showGate("");return}
+    setStatus("Loading your reports…");
+    try{
+      await flushUnsynced();
+      await loadFromSheet();
+      setStatus("");
+      $("#signOutBtn").hidden=false;
+      render();syncForm();
+    }catch(ex){
+      if(ex&&ex.code==="hook_error"&&ex.detail==="forbidden"){clearPass();setStatus("");showGate("That password isn't right. Sign in again.","err");return}
+      $("#signOutBtn").hidden=false;
+      setStatus("Couldn't load your reports from the Google Sheet. "+sheetErrText(ex)+" Showing what this browser has saved.");
+    }
+  }
+  $("#gateForm").addEventListener("submit",async function(e){
+    e.preventDefault();
+    var p=$("#gatePass").value;
+    if(!p){gateMsg("Enter your password.","err");return}
+    var btn=$("#gateBtn");btn.disabled=true;gateMsg("Signing in…","");
+    setPass(p,$("#gateKeep").checked);
+    try{
+      await callHook("ping");
+      $("#gate").hidden=true;$("#gatePass").value="";gateMsg("","");
+      btn.disabled=false;
+      bootSheet();
+      return;
+    }catch(ex){
+      clearPass();
+      gateMsg(ex&&ex.detail==="forbidden"?"Wrong password.":sheetErrText(ex),"err");
+    }
+    btn.disabled=false;
+  });
+  $("#signOutBtn").addEventListener("click",function(){
+    clearPass();
+    if(!getUnsynced().length){reports={};saveLocal()}
+    dirty=false;fill(null);render();updateMode();
+    $("#signOutBtn").hidden=true;
+    showGate("You're signed out.","");
+  });
+
   async function syncSheet(o){
     if(prefs.hook)return callHook("upsert",o);
     var mcp=window.claude&&window.claude.use?await window.claude.use("mcp"):null;
     if(!mcp)throw {code:"unavailable"};
     var SHEET_ID=prefs.sheetId,SHEET_TAB=tabRef(prefs.tab);
-    var got=await mcp.callTool(SHEET_SERVER,"get_values",{spreadsheetId:SHEET_ID,range:SHEET_TAB+"!A1:M1000"},{cache:false});
+    var got=await mcp.callTool(SHEET_SERVER,"get_values",{spreadsheetId:SHEET_ID,range:SHEET_TAB+"!A1:N1000"},{cache:false});
     var p=got&&got.payload,vals=(p&&(p.values||(p.content&&p.content.values)))||[];
     var key="r-"+o.date,rowNum=0;
     for(var i=0;i<vals.length;i++){if(vals[i]&&vals[i][12]===key){rowNum=i+1;break}}
     if(!rowNum){
       if(vals.length===0){
-        await mcp.callTool(SHEET_SERVER,"update_values",{spreadsheetId:SHEET_ID,range:SHEET_TAB+"!A1:M1",values:[SHEET_HEAD]});
+        await mcp.callTool(SHEET_SERVER,"update_values",{spreadsheetId:SHEET_ID,range:SHEET_TAB+"!A1:N1",values:[SHEET_HEAD]});
         rowNum=2;
       }else rowNum=vals.length+1;
     }
-    await mcp.callTool(SHEET_SERVER,"update_values",{spreadsheetId:SHEET_ID,range:SHEET_TAB+"!A"+rowNum+":M"+rowNum,values:[sheetRow(o)]});
+    await mcp.callTool(SHEET_SERVER,"update_values",{spreadsheetId:SHEET_ID,range:SHEET_TAB+"!A"+rowNum+":N"+rowNum,values:[sheetRow(o)]});
   }
   function sheetErrText(ex){
     var c=ex&&ex.code;
     if(c==="hook_unreachable")return "Couldn't reach the Apps Script URL. Check the link, and that the web app is deployed with access set to Anyone.";
     if(c==="hook_bad_reply")return "The Apps Script URL didn't answer correctly. Make sure you pasted the /exec link of a deployed web app.";
-    if(c==="hook_error")return ex.detail==="forbidden"?"The secret doesn't match the one in the script.":ex.detail==="tab_not_found"?"That tab name doesn't exist in the sheet.":"The script reported an error: "+(ex.detail||"unknown")+".";
+    if(c==="hook_error")return ex.detail==="forbidden"?"That password isn't right. Sign in again.":ex.detail==="tab_not_found"?"That tab name doesn't exist in the sheet.":ex.detail==="unknown_action"?"Your Apps Script is out of date. Paste the new Code.gs and deploy a new version.":"The script reported an error: "+(ex.detail||"unknown")+".";
     if(c==="server_not_connected"||c==="selection_required")return "Connect Google Sheets in claude.ai Settings, Connectors, then press Update report.";
     if(c==="needs_reauth")return "Reconnect Google Sheets in claude.ai Settings, Connectors, then press Update report.";
     if(c==="not_in_manifest"||c==="approval_required"||c==="consent_required")return "Allow Google Sheets for this page when asked, then press Update report.";
@@ -664,8 +788,12 @@ details.hist[open]>summary .chev{transform:rotate(-135deg);margin-bottom:-2px}
     }
     render();updateMode();
     if(saved&&prefs.sync){
-      try{await syncSheet(saved);showMsg("Saved the report for "+label(saved.date)+" and added it to the Google Sheet.","good")}
-      catch(ex){showMsg("Saved here, but the Google Sheet wasn't updated. "+sheetErrText(ex),"err")}
+      try{await syncSheet(saved);unmarkUnsynced(saved.date);showMsg("Saved the report for "+label(saved.date)+" and added it to the Google Sheet.","good")}
+      catch(ex){
+        markUnsynced(saved.date);
+        if(ex&&ex.detail==="forbidden"){clearPass();showGate("Your session ended. Sign in again, then press Update report.","err")}
+        showMsg("Saved here, but the Google Sheet wasn't updated. "+sheetErrText(ex),"err");
+      }
     }
     btn.disabled=false;
   });
@@ -776,8 +904,13 @@ details.hist[open]>summary .chev{transform:rotate(-135deg);margin-bottom:-2px}
     if(act==="del"){confirmDel=date;renderList(1)}
     if(act==="del-no"){confirmDel="";renderList(1)}
     if(act==="del-yes"){
-      try{await removeReport(date);confirmDel="";delete openSet[date]}
-      catch(ex){setStatus("Couldn't delete that report. Try again in a moment.")}
+      try{
+        if(prefs.sync&&prefs.hook)await callHook("delete",null,{key:"r-"+date});
+        await removeReport(date);unmarkUnsynced(date);confirmDel="";delete openSet[date];
+      }catch(ex){
+        if(ex&&ex.detail==="forbidden"){clearPass();showGate("Your session ended. Sign in again, then delete it again.","err")}
+        else setStatus("Couldn't delete that report. "+sheetErrText(ex));
+      }
       render();
       if($("#date").value===date&&!dirty){fill(null);updateMode()}
     }
@@ -825,7 +958,7 @@ details.hist[open]>summary .chev{transform:rotate(-135deg);margin-bottom:-2px}
     if(!id){sheetMsg("Paste the full Google Sheet link, or its ID.","err");return}
     var hook=$("#pf-hook").value.trim();
     if(hook&&!/^https:\/\/script\.google\.com\/(a\/[^\/]+\/)?macros\/s\/[^\/]+\/exec/.test(hook)){sheetMsg("The web app URL should look like https://script.google.com/macros/s/…/exec","err");return}
-    prefs.hook=hook;prefs.secret=$("#pf-secret").value.trim();
+    prefs.hook=hook;
     prefs.sheetId=id;prefs.tab=$("#pf-tab").value.trim()||"Sheet1";
     $("#pf-sheet").value=sheetUrl();$("#pf-tab").value=prefs.tab;
     savePrefs();paintSheetHint();
@@ -837,8 +970,9 @@ details.hist[open]>summary .chev{transform:rotate(-135deg);margin-bottom:-2px}
     try{
       var hk=$("#pf-hook").value.trim();
       if(hk){
-        prefs.hook=hk;prefs.secret=$("#pf-secret").value.trim();prefs.tab=tab||"Sheet1";
-        await callHook("ping");
+        prefs.hook=hk;prefs.tab=tab||"Sheet1";
+        var pj=await callHook("ping");
+        if(pj.tab===false)throw {code:"hook_error",detail:"tab_not_found"};
         sheetMsg("The Apps Script web app is reachable and can open the tab.","good");
         btn.disabled=false;return;
       }
@@ -881,8 +1015,9 @@ details.hist[open]>summary .chev{transform:rotate(-135deg);margin-bottom:-2px}
   var di=$("#date");di.min=START;di.max=TODAY;di.value=TODAY;
   buildPrefUi();applyPrefs();paintSheetHint();
   fill(null);
-  render();
-  connect();
+  loadLocal();
+  render();syncForm();
+  bootSheet();
 })();
 </script>
 
