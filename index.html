@@ -402,8 +402,8 @@ details.hist[open]>summary .chev{transform:rotate(-135deg);margin-bottom:-2px}
 
   /* ---------- preferences (this browser only) ---------- */
   var PREF_KEY="wr-prefs";
-  var prefs={fields:{location:true,tag:true,taskhours:true,blockers:true,tomorrow:true,rating:true,notes:true},weekend:[5,6],currency:"৳",sheetId:"1HGY4gy9mdn_pkTf1vqpaoleswWOr9794IEBzaxCdSfo",tab:"Sheet1",sync:true,hook:"",secret:""};
-  try{var sp=JSON.parse(localStorage.getItem(PREF_KEY)||"null");if(sp&&sp.fields){prefs.fields=Object.assign(prefs.fields,sp.fields);if(Array.isArray(sp.weekend))prefs.weekend=sp.weekend;if(typeof sp.currency==="string")prefs.currency=sp.currency;if(typeof sp.sheetId==="string"&&sp.sheetId)prefs.sheetId=sp.sheetId;if(typeof sp.tab==="string"&&sp.tab)prefs.tab=sp.tab;if(typeof sp.sync==="boolean")prefs.sync=sp.sync;if(typeof sp.hook==="string")prefs.hook=sp.hook;if(typeof sp.secret==="string")prefs.secret=sp.secret}}catch(e){}
+  var prefs={fields:{location:true,tag:true,taskhours:true,blockers:true,tomorrow:true,rating:true,notes:true},weekend:[5,6],currency:"৳",sheetId:"1HGY4gy9mdn_pkTf1vqpaoleswWOr9794IEBzaxCdSfo",tab:"Sheet1",sync:true,hook:"https://script.google.com/macros/s/AKfycbw9XGeJk9LdCJvI8qEEQThKr_04lOp571mbcrgs8_PZhlyaSYlrzoVEceDZDX9AgR9t/exec",secret:"Suvro"};
+  try{var sp=JSON.parse(localStorage.getItem(PREF_KEY)||"null");if(sp&&sp.fields){prefs.fields=Object.assign(prefs.fields,sp.fields);if(Array.isArray(sp.weekend))prefs.weekend=sp.weekend;if(typeof sp.currency==="string")prefs.currency=sp.currency;if(typeof sp.sheetId==="string"&&sp.sheetId)prefs.sheetId=sp.sheetId;if(typeof sp.tab==="string"&&sp.tab)prefs.tab=sp.tab;if(typeof sp.sync==="boolean")prefs.sync=sp.sync;if(typeof sp.hook==="string"&&sp.hook)prefs.hook=sp.hook;if(typeof sp.secret==="string"&&sp.secret)prefs.secret=sp.secret}}catch(e){}
   function savePrefs(){try{localStorage.setItem(PREF_KEY,JSON.stringify(prefs))}catch(e){}}
   function money(n){return (prefs.currency?prefs.currency+" ":"")+n.toLocaleString("en-US",{maximumFractionDigits:2})}
   function applyPrefs(){
